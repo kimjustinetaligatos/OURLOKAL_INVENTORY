@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Office Supply Inventory</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+  <section id="loginScreen" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark"><i class="bi bi-box-seam"></i></div>
+      <h3 class="fw-bold mb-1">SupplyDesk</h3><p class="text-secondary mb-4">Office Supply Inventory System</p>
+      <form id="loginForm">
+        <label class="form-label">Username</label><input id="username" class="form-control mb-3" value="admin" required>
+        <label class="form-label">Password</label><input id="password" type="password" class="form-control mb-2" value="admin123" required>
+        <div class="d-flex justify-content-between align-items-center mb-4"><small class="text-secondary">Demo: admin / admin123</small><small class="text-primary">Static demo</small></div>
+        <button class="btn btn-primary w-100 py-2">Sign in <i class="bi bi-arrow-right ms-1"></i></button>
+        <div id="loginError" class="text-danger small mt-3 d-none">Invalid username or password.</div>
+      </form>
+    </div>
+  </section>
+
+  <div id="app" class="d-none">
+    <aside class="sidebar">
+      <div class="side-brand"><span class="brand-icon"><i class="bi bi-box-seam"></i></span><span>SupplyDesk<small>INVENTORY PORTAL</small></span></div>
+      <div class="nav-label">WORKSPACE</div>
+      <a href="#" class="nav-link active" data-page="dashboard"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+      <a href="#" class="nav-link" data-page="inventory"><i class="bi bi-boxes"></i> Inventory</a>
+      <a href="#" class="nav-link" data-page="transactions"><i class="bi bi-arrow-left-right"></i> Stock In / Out</a>
+      <a href="#" class="nav-link" data-page="categories"><i class="bi bi-tags"></i> Categories</a>
+      <div class="sidebar-bottom"><div class="user-mini"><div class="avatar">A</div><div><b>Administrator</b><small>System Admin</small></div></div><button id="logoutBtn" class="btn btn-sm btn-outline-light w-100 mt-3"><i class="bi bi-box-arrow-left me-2"></i>Log out</button></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><div><div class="eyebrow">OFFICE OPERATIONS</div><h5 id="pageTitle" class="mb-0 fw-bold">Dashboard</h5></div><div class="d-flex align-items-center gap-3"><span class="date-label" id="todayLabel"></span><div class="avatar avatar-light">A</div></div></header>
+      <div class="content-area">
+        <section id="dashboardPage" class="page">
+          <div class="welcome-row"><div><h4 class="fw-bold mb-1">Inventory overview</h4><p class="text-secondary mb-0">Monitor office supplies and stock activity.</p></div><button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#stockModal" data-mode="in"><i class="bi bi-plus-lg me-2"></i>Record stock in</button></div>
+          <div class="row g-3 mt-2">
+            <div class="col-12 col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon blue"><i class="bi bi-boxes"></i></div><span>Total item types</span><h3 id="statItems">0</h3><small>Unique inventory items</small></div></div>
+            <div class="col-12 col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon green"><i class="bi bi-stack"></i></div><span>Total units in stock</span><h3 id="statUnits">0</h3><small>Across all items</small></div></div>
+            <div class="col-12 col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon orange"><i class="bi bi-exclamation-triangle"></i></div><span>Low stock items</span><h3 id="statLow">0</h3><small>At or below reorder level</small></div></div>
+            <div class="col-12 col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon purple"><i class="bi bi-arrow-left-right"></i></div><span>Transactions today</span><h3 id="statTx">0</h3><small>Stock movements recorded</small></div></div>
+          </div>
+          <div class="row g-3 mt-1">
+            <div class="col-lg-7"><div class="panel h-100"><div class="panel-heading"><div><h6>Recent stock movements</h6><small>Latest inventory in and out records</small></div><button class="btn btn-sm btn-light" data-goto="transactions">View all</button></div><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Item</th><th>Type</th><th>Quantity</th><th>Date</th></tr></thead><tbody id="recentTransactions"></tbody></table></div></div></div>
+            <div class="col-lg-5"><div class="panel h-100"><div class="panel-heading"><div><h6>Low stock alerts</h6><small>Items that may need replenishment</small></div><span class="badge text-bg-warning" id="lowBadge">0 alerts</span></div><div id="lowStockList" class="low-list"></div></div></div>
+          </div>
+        </section>
+
+        <section id="inventoryPage" class="page d-none">
+          <div class="welcome-row"><div><h4 class="fw-bold mb-1">Inventory items</h4><p class="text-secondary mb-0">Maintain item details, stock levels and reorder points.</p></div><button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#itemModal"><i class="bi bi-plus-lg me-2"></i>Add item</button></div>
+          <div class="panel mt-4"><div class="toolbar"><div class="search-box"><i class="bi bi-search"></i><input id="inventorySearch" placeholder="Search item name or code..."></div><select id="categoryFilter" class="form-select"><option value="">All categories</option></select><select id="stockFilter" class="form-select"><option value="">All stock levels</option><option value="low">Low stock</option><option value="available">Available</option><option value="out">Out of stock</option></select></div>
+            <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Item code</th><th>Item name</th><th>Category</th><th>Unit</th><th>On hand</th><th>Reorder level</th><th>Status</th><th>Actions</th></tr></thead><tbody id="inventoryTable"></tbody></table></div><div class="panel-foot" id="inventoryCount"></div>
+          </div>
+        </section>
+
+        <section id="transactionsPage" class="page d-none">
+          <div class="welcome-row"><div><h4 class="fw-bold mb-1">Stock in / out</h4><p class="text-secondary mb-0">Record deliveries, releases and usage of office supplies.</p></div><button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#stockModal" data-mode="in"><i class="bi bi-plus-lg me-2"></i>New transaction</button></div>
+          <div class="info-strip mt-4"><i class="bi bi-info-circle"></i><div><b>Stock in</b> increases available quantity (e.g. received purchase or delivery). <b>Stock out</b> decreases quantity (e.g. issued to a department or employee). Every transaction is saved in the movement history.</div></div>
+          <div class="panel mt-3"><div class="toolbar"><div class="search-box"><i class="bi bi-search"></i><input id="txSearch" placeholder="Search item, reference or person..."></div><select id="txTypeFilter" class="form-select"><option value="">All movements</option><option value="IN">Stock in</option><option value="OUT">Stock out</option></select></div>
+            <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Reference</th><th>Date</th><th>Item</th><th>Movement</th><th>Quantity</th><th>Received by / Issued to</th><th>Remarks</th></tr></thead><tbody id="transactionTable"></tbody></table></div><div class="panel-foot" id="txCount"></div>
+          </div>
+        </section>
+
+        <section id="categoriesPage" class="page d-none">
+          <div class="welcome-row"><div><h4 class="fw-bold mb-1">Categories</h4><p class="text-secondary mb-0">Group supplies to keep the inventory organized.</p></div><button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#categoryModal"><i class="bi bi-plus-lg me-2"></i>Add category</button></div>
+          <div class="row g-3 mt-2" id="categoryCards"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal fade" id="itemModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content"><form id="itemForm"><div class="modal-header"><div><h5 class="modal-title fw-bold">Add inventory item</h5><small class="text-secondary">Enter the basic details of the supply.</small></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="editItemId"><div class="row g-3"><div class="col-md-4"><label class="form-label">Item code *</label><input id="itemCode" class="form-control" required placeholder="e.g. PAP-001"></div><div class="col-md-8"><label class="form-label">Item name *</label><input id="itemName" class="form-control" required placeholder="e.g. A4 Bond Paper"></div><div class="col-md-6"><label class="form-label">Category *</label><select id="itemCategory" class="form-select" required></select></div><div class="col-md-3"><label class="form-label">Unit *</label><select id="itemUnit" class="form-select"><option>Ream</option><option>Piece</option><option>Box</option><option>Pack</option><option>Bottle</option><option>Roll</option><option>Set</option></select></div><div class="col-md-3"><label class="form-label">Opening stock</label><input id="itemQty" type="number" min="0" value="0" class="form-control"></div><div class="col-md-4"><label class="form-label">Reorder level</label><input id="itemReorder" type="number" min="0" value="10" class="form-control"></div><div class="col-md-8"><label class="form-label">Storage location</label><input id="itemLocation" class="form-control" placeholder="e.g. Supply Room - Shelf A"></div></div></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Save item</button></div></form></div></div></div>
+
+  <div class="modal fade" id="stockModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content"><form id="stockForm"><div class="modal-header"><div><h5 class="modal-title fw-bold">Record stock movement</h5><small class="text-secondary">Record supplies received or issued.</small></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="row g-3"><div class="col-md-6"><label class="form-label">Movement type *</label><select id="movementType" class="form-select"><option value="IN">Stock in — receive supplies</option><option value="OUT">Stock out — issue supplies</option></select></div><div class="col-md-6"><label class="form-label">Transaction date *</label><input id="movementDate" type="date" class="form-control" required></div><div class="col-md-12"><label class="form-label">Item *</label><select id="movementItem" class="form-select" required></select><small class="text-secondary" id="availableStock"></small></div><div class="col-md-4"><label class="form-label">Quantity *</label><input id="movementQty" type="number" min="1" class="form-control" required></div><div class="col-md-8"><label class="form-label" id="personLabel">Received from / Supplier</label><input id="movementPerson" class="form-control" placeholder="Supplier or source"></div><div class="col-12"><label class="form-label">Remarks / Purpose</label><textarea id="movementRemarks" class="form-control" rows="2" placeholder="e.g. Monthly supply delivery or issued to Finance Department"></textarea></div></div></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Save transaction</button></div></form></div></div></div>
+
+  <div class="modal fade" id="categoryModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><form id="categoryForm"><div class="modal-header"><h5 class="modal-title fw-bold">Add category</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><label class="form-label">Category name *</label><input id="newCategory" class="form-control" required placeholder="e.g. Pantry supplies"></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary">Save category</button></div></form></div></div></div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="appToast" class="toast border-0" role="alert"><div class="d-flex"><div class="toast-body" id="toastMessage">Saved successfully.</div><button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button></div></div></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script><script src="app.js"></script>
+</body></html>
